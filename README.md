@@ -1,43 +1,62 @@
 # Claude Prompt Generator
 
-## Overall Workflow
-For user not using any language model, initial prompt is generated from scratch according to Claude3 prompt guidance; For user already use language model (GPT), initial prompt is "translated" into Claude3 prompt including the transformation based on the prompt nuances between difference model characters, e.g. XML tag are recommended in Claude3. Once the initial prompt is generated, the auto & manual evaluation process are involved to gurantee the output effectivenss or alignment and revised prompt will be generated accordingly, user will keep iterating the process until the desired output is achieved. The final process will involve the manual adjustment to ensure the production ready quality, which can't be fully implemented by script or model as described as the 10% human-in-the-loop process.
-![image](https://github.com/aws-samples/claude-prompt-generator/assets/23544182/4ae1612a-c389-4c1f-8f4e-e9fe3d0f12d1)
+A set of Claude Code custom commands for prompt engineering — generating, translating, evaluating, and optimizing prompts for Claude.
+
+## Overview
+
+This project provides 4 prompt engineering workflows as Claude Code slash commands. No external dependencies, API keys, or infrastructure required — just Claude Code with your existing authentication (API key or Claude Max).
+
+### Workflows
+
+1. **Meta Prompt** (`/project:meta-prompt`) — Generate a structured prompt template from a task description and variables
+2. **Prompt Translation** (`/project:translate-prompt`) — Rewrite an existing prompt following Claude best practices (XML tags, structure, etc.)
+3. **Prompt Evaluation** (`/project:evaluate-prompt`) — Compare two prompt versions side-by-side, auto-evaluate, and iteratively improve
+4. **Prompt Optimization** (`/project:optimize-prompt`) — Automatic Prompt Engineering (APE) — generate candidates, test with sample data, and select the best through iterative refinement
 
 ## Quick Start
 
-**Pre-requisite**
-- Make sure you have an AWS account and and install the AWS CLI with AWS credentials properly configured to invoke AWS Bedrock API, see [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-quickstart.html) for more information on the CLI installation and configuration.
-- [Optional] Execute the script to check the Bedrock API availability in your region and priviledge to use the service, the script is located in the [src](./src/preflight/check.py) folder, run the script using command "python check.py".
-- [Optional] If you want to explore the prompt evaluation function, make sure you have an OpenAI API key, see [OpenAI API](https://platform.openai.com/docs/developer-quickstart/your-api-keys) for more information.
-- Install the required packages using command "pip install -r requirements.txt".
-- Login to src folder, copy the .env.example file and rename to .env, fill with your OPENAI_API_KEY, OPENAI_API_URL(leave blank if is from offcial service) and REGION_NAME (Refer to AWS region, e.g. us-east-1, and currently Bedrock API is only available in limited regions, e.g.us-east-1, us-west-2, ap-southeast-1, ap-northeast-1 etc. check the availability in the [AWS region table](https://aws.amazon.com/about-aws/global-infrastructure/regional-product-services/))
+### Prerequisites
 
-**Run the demo**
+- [Claude Code](https://docs.anthropic.com/en/docs/claude-code) installed and authenticated
+
+### Usage
+
+Open Claude Code in this repository directory, then invoke any command:
 
 ```bash
-cd src
-python app.py
+# Generate a prompt from scratch
+/project:meta-prompt Draft an email responding to a customer complaint. Variables: CUSTOMER_COMPLAINT, COMPANY_NAME
+
+# Translate an existing prompt to Claude format
+/project:translate-prompt Summarize the text delimited by triple quotes. """{{insert text here}}"""
+
+# Evaluate and compare two prompt versions
+/project:evaluate-prompt Original: "Summarize this: {{text}}" Revised: "<document>{{text}}</document> Please provide a concise summary focusing on key points."
+
+# Auto-optimize a prompt with sample data
+/project:optimize-prompt "Classify the sentiment of: {{review}}" Sample data: {{review}}=Great product, love it!
 ```
-Login to the URL in the output, normally like http://127.0.0.1:7860, and input your original OpenAI prompt to get the tranformed Claude prompt, then you can copy the Claude prompt to the evaluation tab to compare, evaluate and iterate until such prompt is align or surpass the original prompt.
 
-The UI is shown as below:
-![UI](./docs/img/pe-01.png)
+### Reference Materials
 
-**Overall workflow**
-1. **Initial Prompt Generation (User From Scratch)**: Go to the "Meta Prompt" tab, input your task e.g. draft respond email for customer complaint and associate vairables, e.g. customer complaint, and click "Generate Prompt" button to get the initial Claude prompt.
-![Prompt Generation](./docs/img/pe-02.png)
+- `src/PromptGuide.md` — Comprehensive Claude prompt engineering guide (referenced by translate and optimize commands)
+- `src/metaprompt.txt` — Meta-prompt template with examples (referenced by meta-prompt command)
 
-2. **Existing Prompt Translation (User From OpenAI)**: Go to the "Prompt Translation" tab, input your original OpenAI prompt and click "Revise Prompt" button to get the initial Claude prompt.
-![Prompt Translation](./docs/img/pe-03.png)
+## Project Structure
 
-3. **Prompt Evaluation**: Go to the "Prompt Evaluation" tab, input your original OpenAI prompt and initial Claude prompt, click "Replace Variables in Original Prompt" button to replace the variable with your actual value, then click the "Execute prompt" button to check the response in output box. 
-![Prompt Evaluation 01](./docs/img/pe-04.png)
-Input your feedback on both response manually or use the "Auto-evaluate the Prompt Effect" button to generate the revised recommendation, then click "Iterate Prompt" button to submit the revise and get the updated Claude prompt, you can repeat such process until you feel the Claude prompt is align or surpass the original prompt.
-![Prompt Evaluation 02](./docs/img/pe-05.png)
+```
+.claude/commands/
+  meta-prompt.md        — Generate prompts from task descriptions
+  translate-prompt.md   — Rewrite prompts for Claude best practices
+  evaluate-prompt.md    — Compare and iterate on prompt versions
+  optimize-prompt.md    — APE: automatic prompt optimization
 
-4. [Experimental]: We also offer a function to generate the prompt to genenerate SOE-optiomized product description to be published on e-commerce website, you can try the function in the "SOE-Optiomized Product Description" tab.
-![Experimental SOE](./docs/img/pe-06.png)
+src/
+  PromptGuide.md        — Claude prompt engineering reference guide
+  metaprompt.txt        — Meta-prompt template with task examples
+  prompt/               — Additional prompt templates
+  translations.json     — i18n strings (legacy)
+```
 
 ## Security
 
@@ -46,4 +65,3 @@ See [CONTRIBUTING](CONTRIBUTING.md#security-issue-notifications) for more inform
 ## License
 
 This project is licensed under the Apache-2.0 License.
-
